@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio Template — Example</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #13131a;
+    --fg: #e8e8ec;
+    --muted: #9ca3af;
+    --accent: #a78bfa;
+    --accent2: #38bdf8;
+    --border: rgba(255,255,255,.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  /* ambient gradient */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 0%, rgba(167,139,250,.18), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(56,189,248,.12), transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(12px);
+    background: rgba(10,10,15,.6);
+    border-bottom: 1px solid var(--border);
+    z-index: 50;
+  }
+  nav .brand { font-weight: 800; font-size: 18px; letter-spacing: -0.5px; }
+  nav .brand span { color: var(--accent); }
+  nav ul { list-style: none; display: flex; gap: 32px; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 14px; transition: color .2s; }
+  nav a:hover { color: var(--fg); }
+  .btn {
+    display: inline-block;
+    padding: 12px 28px;
+    background: var(--accent);
+    color: #0a0a0f;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(167,139,250,.35); }
+  .btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--border); }
+  .btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
+  section { position: relative; z-index: 1; padding: 120px 40px; max-width: 1200px; margin: 0 auto; }
+  .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+  .hero .eyebrow { color: var(--accent); font-size: 14px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 20px; }
+  .hero h1 { font-size: clamp(48px, 8vw, 96px); font-weight: 800; letter-spacing: -2px; line-height: 1.05; margin-bottom: 24px; }
+  .hero h1 .grad { background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { font-size: 18px; color: var(--muted); max-width: 600px; margin-bottom: 40px; }
+  .hero .cta { display: flex; gap: 16px; flex-wrap: wrap; }
+  .section-label { color: var(--accent); font-size: 13px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+  .section-title { font-size: clamp(32px, 5vw, 52px); font-weight: 800; letter-spacing: -1.5px; margin-bottom: 60px; }
+  .about { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+  .about .img { aspect-ratio: 4/5; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 24px; position: relative; overflow: hidden; }
+  .about .img::after { content: "example"; position: absolute; inset: 0; display: grid; place-items: center; color: #0a0a0f; font-weight: 800; font-size: 32px; }
+  .about .text p { color: var(--muted); margin-bottom: 16px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
+  .stat { padding: 24px; background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; }
+  .stat .n { font-size: 36px; font-weight: 800; color: var(--accent); }
+  .stat .l { font-size: 13px; color: var(--muted); }
+  .projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; transition: transform .3s, border-color .3s; }
+  .card:hover { transform: translateY(-6px); border-color: var(--accent); }
+  .card .thumb { aspect-ratio: 16/10; background: linear-gradient(135deg, #1f2937, #374151); position: relative; }
+  .card .thumb::after { content: "example"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-weight: 600; }
+  .card .body { padding: 24px; }
+  .card .body h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .card .body p { color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+  .card .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .card .tags span { font-size: 12px; padding: 4px 10px; background: rgba(167,139,250,.12); color: var(--accent); border-radius: 999px; }
+  .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; }
+  .skill { padding: 24px 16px; background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; text-align: center; transition: border-color .2s; }
+  .skill:hover { border-color: var(--accent); }
+  .skill .icon { font-size: 28px; margin-bottom: 8px; }
+  .skill .name { font-size: 14px; font-weight: 600; }
+  .contact { text-align: center; }
+  .contact p { color: var(--muted); max-width: 500px; margin: 0 auto 40px; }
+  .contact .links { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  footer { padding: 40px; text-align: center; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); }
+  @media (max-width: 768px) {
+    nav { padding: 16px 20px; }
+    nav ul { display: none; }
+    section { padding: 80px 20px; }
+    .about { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <nav>
+    <div class="brand">example<span>.</span></div>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#contact" class="btn ghost">Hire Me</a>
+  </nav>
+
+  <section class="hero">
+    <div class="eyebrow">example</div>
+    <h1>Hi, I'm <span class="grad">example</span>.<br>I build example.</h1>
+    <p>example example example example example example example example example example example.</p>
+    <div class="cta">
+      <a href="#projects" class="btn">View Work</a>
+      <a href="#contact" class="btn ghost">Get in Touch</a>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="section-label">About</div>
+    <div class="section-title">example</div>
+    <div class="about">
+      <div class="img"></div>
+      <div class="text">
+        <p>example example example example example example example example example example example example example example example.</p>
+        <p>example example example example example example example example example example example example example example example.</p>
+        <div class="stats">
+          <div class="stat"><div class="n">10+</div><div class="l">example</div></div>
+          <div class="stat"><div class="n">50+</div><div class="l">example</div></div>
+          <div class="stat"><div class="n">5+</div><div class="l">example</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="section-label">Projects</div>
+    <div class="section-title">example</div>
+    <div class="projects">
+      <div class="card">
+        <div class="thumb"></div>
+        <div class="body">
+          <h3>example project</h3>
+          <p>example example example example example example.</p>
+          <div class="tags"><span>example</span><span>example</span><span>example</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="thumb"></div>
+        <div class="body">
+          <h3>example project</h3>
+          <p>example example example example example example.</p>
+          <div class="tags"><span>example</span><span>example</span><span>example</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="thumb"></div>
+        <div class="body">
+          <h3>example project</h3>
+          <p>example example example example example example.</p>
+          <div class="tags"><span>example</span><span>example</span><span>example</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="section-label">Skills</div>
+    <div class="section-title">example</div>
+    <div class="skills">
+      <div class="skill"><div class="icon">⚡</div><div class="name">example</div></div>
+      <div class="skill"><div class="icon">🎨</div><div class="name">example</div></div>
+      <div class="skill"><div class="icon">🛠️</div><div class="name">example</div></div>
+      <div class="skill"><div class="icon">📱</div><div class="name">example</div></div>
+      <div class="skill"><div class="icon">🚀</div><div class="name">example</div></div>
+      <div class="skill"><div class="icon">🔧</div><div class="name">example</div></div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="section-label">Contact</div>
+    <div class="section-title">example</div>
+    <p>example example example example example example example example.</p>
+    <div class="links">
+      <a href="mailto:example@example.com" class="btn">example@example.com</a>
+      <a href="#" class="btn ghost">example</a>
+    </div>
+  </section>
+
+  <footer>© 2026 example. example example example.</footer>
+</body>
+</html>
