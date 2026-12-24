@@ -6,7 +6,7 @@
 <title>Portfolio — Example</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #f4f1ea;
@@ -24,24 +24,41 @@
     font-family: 'Inter', system-ui, sans-serif;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
   .serif { font-family: 'Fraunces', Georgia, serif; }
+  /* grain overlay */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 100;
+    mix-blend-mode: multiply;
+  }
   nav {
     position: fixed; top: 0; left: 0; right: 0;
     padding: 24px 48px;
     display: flex; justify-content: space-between; align-items: center;
-    background: var(--bg);
+    background: rgba(244,241,234,.85);
+    backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
     z-index: 50;
   }
-  nav .brand { font-family: 'Fraunces', serif; font-weight: 700; font-size: 22px; }
+  nav .brand { font-family: 'Fraunces', serif; font-weight: 700; font-size: 22px; letter-spacing: -0.5px; }
   nav ul { list-style: none; display: flex; gap: 32px; }
-  nav a { color: var(--fg); text-decoration: none; font-size: 14px; font-weight: 500; }
+  nav a { color: var(--fg); text-decoration: none; font-size: 14px; font-weight: 500; position: relative; }
+  nav a::after { content: ""; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: var(--accent); transition: width .3s; }
   nav a:hover { color: var(--accent); }
+  nav a:hover::after { width: 100%; }
   .container { max-width: 1100px; margin: 0 auto; padding: 0 48px; }
   section { padding: 140px 0; }
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity .8s ease, transform .8s ease; }
+  .reveal.in { opacity: 1; transform: translateY(0); }
   .hero { padding-top: 180px; padding-bottom: 100px; }
-  .hero .num { color: var(--accent); font-size: 14px; font-weight: 500; margin-bottom: 32px; }
+  .hero .num { color: var(--accent); font-size: 14px; font-weight: 500; margin-bottom: 32px; display: flex; align-items: center; gap: 12px; }
+  .hero .num::before { content: ""; width: 40px; height: 1px; background: var(--accent); }
   .hero h1 {
     font-family: 'Fraunces', serif;
     font-size: clamp(56px, 9vw, 120px);
@@ -50,20 +67,17 @@
     letter-spacing: -2px;
     margin-bottom: 40px;
   }
-  .hero h1 em { font-style: italic; color: var(--accent); }
-  .hero .lede {
-    max-width: 520px;
-    font-size: 18px;
-    color: var(--muted);
-    margin-bottom: 48px;
-  }
+  .hero h1 em { font-style: italic; color: var(--accent); position: relative; }
+  .hero h1 em::after { content: ""; position: absolute; bottom: 4px; left: 0; right: 0; height: 8px; background: var(--accent); opacity: .2; z-index: -1; }
+  .hero .lede { max-width: 520px; font-size: 18px; color: var(--muted); margin-bottom: 48px; line-height: 1.7; }
   .hero .cta { display: flex; gap: 24px; align-items: center; }
-  .link-arrow { color: var(--fg); text-decoration: none; font-weight: 500; border-bottom: 1px solid var(--fg); padding-bottom: 2px; }
-  .link-arrow:hover { color: var(--accent); border-color: var(--accent); }
+  .link-arrow { color: var(--fg); text-decoration: none; font-weight: 500; border-bottom: 1px solid var(--fg); padding-bottom: 2px; transition: all .2s; }
+  .link-arrow:hover { color: var(--accent); border-color: var(--accent); padding-left: 8px; }
   .meta { display: flex; gap: 48px; margin-top: 80px; padding-top: 32px; border-top: 1px solid var(--border); }
   .meta div .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; }
   .meta div .v { font-family: 'Fraunces', serif; font-size: 20px; margin-top: 4px; }
-  .section-label { color: var(--accent); font-size: 13px; font-weight: 500; margin-bottom: 24px; }
+  .section-label { color: var(--accent); font-size: 13px; font-weight: 500; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
+  .section-label::before { content: ""; width: 24px; height: 1px; background: var(--accent); }
   .section-title {
     font-family: 'Fraunces', serif;
     font-size: clamp(40px, 6vw, 64px);
@@ -73,39 +87,31 @@
     margin-bottom: 60px;
   }
   .about { display: grid; grid-template-columns: 1fr 1.2fr; gap: 80px; }
-  .about .photo { aspect-ratio: 4/5; background: var(--bg2); border: 1px solid var(--border); position: relative; }
-  .about .photo::before {
-    content: ""; position: absolute; inset: 16px;
-    border: 1px solid var(--border);
-  }
-  .about .photo::after {
-    content: "example"; position: absolute; inset: 0;
-    display: grid; place-items: center;
-    font-family: 'Fraunces', serif; font-style: italic;
-    color: var(--muted); font-size: 24px;
-  }
-  .about .text p { color: var(--muted); margin-bottom: 20px; }
+  .about .photo { aspect-ratio: 4/5; background: var(--bg2); border: 1px solid var(--border); position: relative; overflow: hidden; }
+  .about .photo::before { content: ""; position: absolute; inset: 16px; border: 1px solid var(--border); z-index: 2; }
+  .about .photo .placeholder { position: absolute; inset: 0; display: grid; place-items: center; font-family: 'Fraunces', serif; font-style: italic; color: var(--muted); font-size: 24px; }
+  .about .text p { color: var(--muted); margin-bottom: 20px; line-height: 1.8; }
   .projects { display: grid; gap: 0; border-top: 1px solid var(--border); }
   .project {
     display: grid; grid-template-columns: 80px 1fr 1fr;
     gap: 40px; padding: 48px 0;
     border-bottom: 1px solid var(--border);
     align-items: start;
+    transition: background .3s;
   }
+  .project:hover { background: var(--bg2); margin: 0 -24px; padding: 48px 24px; }
   .project .n { font-family: 'Fraunces', serif; font-size: 14px; color: var(--muted); padding-top: 8px; }
-  .project h3 { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 500; margin-bottom: 12px; }
+  .project h3 { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 500; margin-bottom: 12px; transition: color .2s; }
+  .project:hover h3 { color: var(--accent); }
   .project p { color: var(--muted); font-size: 15px; margin-bottom: 16px; }
   .project .tags { display: flex; gap: 12px; flex-wrap: wrap; }
   .project .tags span { font-size: 12px; color: var(--muted); }
-  .project .thumb { aspect-ratio: 4/3; background: var(--bg2); border: 1px solid var(--border); position: relative; }
-  .project .thumb::after {
-    content: "example"; position: absolute; inset: 0;
-    display: grid; place-items: center;
-    font-family: 'Fraunces', serif; font-style: italic;
-    color: var(--muted);
-  }
+  .project .thumb { aspect-ratio: 4/3; background: var(--bg2); border: 1px solid var(--border); position: relative; overflow: hidden; }
+  .project .thumb .placeholder { position: absolute; inset: 0; display: grid; place-items: center; font-family: 'Fraunces', serif; font-style: italic; color: var(--muted); transition: transform .4s; }
+  .project:hover .thumb .placeholder { transform: scale(1.05); }
   .skills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); }
-  .skill { background: var(--bg); padding: 32px 24px; }
+  .skill { background: var(--bg); padding: 32px 24px; transition: background .3s; }
+  .skill:hover { background: var(--bg2); }
   .skill .n { font-family: 'Fraunces', serif; font-size: 32px; font-weight: 300; color: var(--accent); margin-bottom: 8px; }
   .skill .name { font-size: 14px; font-weight: 500; }
   .skill .desc { font-size: 13px; color: var(--muted); margin-top: 4px; }
@@ -118,7 +124,7 @@
     margin: 32px 0;
     word-break: break-all;
   }
-  .contact .email a { color: var(--fg); text-decoration: none; border-bottom: 2px solid var(--accent); }
+  .contact .email a { color: var(--fg); text-decoration: none; border-bottom: 2px solid var(--accent); transition: color .2s; }
   .contact .email a:hover { color: var(--accent); }
   footer { padding: 40px 48px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
   @media (max-width: 768px) {
@@ -130,6 +136,7 @@
     .about { grid-template-columns: 1fr; gap: 40px; }
     .project { grid-template-columns: 1fr; gap: 24px; }
     .project .n { display: none; }
+    .project:hover { margin: 0; padding: 48px 0; }
     .skills { grid-template-columns: repeat(2, 1fr); }
     .meta { flex-direction: column; gap: 24px; }
     footer { flex-direction: column; gap: 8px; text-align: center; }
@@ -142,6 +149,7 @@
     <ul>
       <li><a href="#about">About</a></li>
       <li><a href="#work">Work</a></li>
+      <li><a href="#experience">Experience</a></li>
       <li><a href="#skills">Skills</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
@@ -149,14 +157,14 @@
 
   <div class="container">
     <section class="hero">
-      <div class="num">01 — example</div>
-      <h1>Designer &amp; <em>developer</em> based in example.</h1>
-      <p class="lede">example example example example example example example example example example example example.</p>
-      <div class="cta">
+      <div class="num reveal">01 — example</div>
+      <h1 class="reveal">Designer &amp; <em>developer</em> based in example.</h1>
+      <p class="lede reveal">example example example example example example example example example example example example.</p>
+      <div class="cta reveal">
         <a href="#work" class="link-arrow">View selected work →</a>
         <a href="#contact" class="link-arrow">Get in touch →</a>
       </div>
-      <div class="meta">
+      <div class="meta reveal">
         <div><div class="k">Location</div><div class="v">example</div></div>
         <div><div class="k">Experience</div><div class="v">example</div></div>
         <div><div class="k">Status</div><div class="v">example</div></div>
@@ -164,11 +172,11 @@
     </section>
 
     <section id="about">
-      <div class="section-label">02 — About</div>
-      <h2 class="section-title">A small studio for example.</h2>
+      <div class="section-label reveal">02 — About</div>
+      <h2 class="section-title reveal">A small studio for example.</h2>
       <div class="about">
-        <div class="photo"></div>
-        <div class="text">
+        <div class="photo reveal"><div class="placeholder">example</div></div>
+        <div class="text reveal">
           <p>example example example example example example example example example example example example example example example example example.</p>
           <p>example example example example example example example example example example example example example example example example example.</p>
           <p>example example example example example example example example example example example example example example example example example.</p>
@@ -177,81 +185,81 @@
     </section>
 
     <section id="work">
-      <div class="section-label">03 — Selected Work</div>
-      <h2 class="section-title">Recent projects.</h2>
+      <div class="section-label reveal">03 — Selected Work</div>
+      <h2 class="section-title reveal">Recent projects.</h2>
       <div class="projects">
-        <div class="project">
+        <div class="project reveal">
           <div class="n">01</div>
           <div>
             <h3>example project</h3>
             <p>example example example example example example example example.</p>
             <div class="tags"><span>example</span><span>example</span><span>example</span></div>
           </div>
-          <div class="thumb"></div>
+          <div class="thumb"><div class="placeholder">example</div></div>
         </div>
-        <div class="project">
+        <div class="project reveal">
           <div class="n">02</div>
           <div>
             <h3>example project</h3>
             <p>example example example example example example example example.</p>
             <div class="tags"><span>example</span><span>example</span><span>example</span></div>
           </div>
-          <div class="thumb"></div>
+          <div class="thumb"><div class="placeholder">example</div></div>
         </div>
-        <div class="project">
+        <div class="project reveal">
           <div class="n">03</div>
           <div>
             <h3>example project</h3>
             <p>example example example example example example example example.</p>
             <div class="tags"><span>example</span><span>example</span><span>example</span></div>
           </div>
-          <div class="thumb"></div>
+          <div class="thumb"><div class="placeholder">example</div></div>
         </div>
       </div>
     </section>
 
     <section id="experience">
-      <div class="section-label">04 — Experience</div>
-      <h2 class="section-title">Where I've been.</h2>
+      <div class="section-label reveal">04 — Experience</div>
+      <h2 class="section-title reveal">Where I've been.</h2>
       <div class="projects">
-        <div class="project">
+        <div class="project reveal">
           <div class="n">2024</div>
           <div>
             <h3>example role</h3>
             <p>example example example example example example.</p>
             <div class="tags"><span>example</span><span>example</span></div>
           </div>
-          <div class="thumb"></div>
+          <div class="thumb"><div class="placeholder">example</div></div>
         </div>
-        <div class="project">
+        <div class="project reveal">
           <div class="n">2022</div>
           <div>
             <h3>example role</h3>
             <p>example example example example example example.</p>
             <div class="tags"><span>example</span><span>example</span></div>
           </div>
-          <div class="thumb"></div>
+          <div class="thumb"><div class="placeholder">example</div></div>
         </div>
       </div>
     </section>
 
     <section id="skills">
-      <div class="section-label">05 — Capabilities</div>
-      <h2 class="section-title">What I do.</h2>
+      <div class="section-label reveal">05 — Capabilities</div>
+      <h2 class="section-title reveal">What I do.</h2>
       <div class="skills">
-        <div class="skill"><div class="n">01</div><div class="name">example</div><div class="desc">example example</div></div>
-        <div class="skill"><div class="n">02</div><div class="name">example</div><div class="desc">example example</div></div>
-        <div class="skill"><div class="n">03</div><div class="name">example</div><div class="desc">example example</div></div>
-        <div class="skill"><div class="n">04</div><div class="name">example</div><div class="desc">example example</div></div>
+        <div class="skill reveal"><div class="n">01</div><div class="name">example</div><div class="desc">example example</div></div>
+        <div class="skill reveal"><div class="n">02</div><div class="name">example</div><div class="desc">example example</div></div>
+        <div class="skill reveal"><div class="n">03</div><div class="name">example</div><div class="desc">example example</div></div>
+        <div class="skill reveal"><div class="n">04</div><div class="name">example</div><div class="desc">example example</div></div>
       </div>
     </section>
 
     <section id="contact">
-      <div class="section-label">06 — Contact</div>
+      <div class="section-label reveal">06 — Contact</div>
       <div class="contact">
-        <h2 class="section-title">Let's work together.</h2>
-        <p>example example example example example example example example example example.</p>
-        <div class="email"><a href="mailto:example@example.com">example@example.com</a></div>
+        <h2 class="section-title reveal">Let's work together.</h2>
+        <p class="reveal">example example example example example example example example example example.</p>
+        <div class="email reveal"><a href="mailto:example@example.com">example@example.com</a></div>
       </div>
     </section>
   </div>
@@ -260,5 +268,18 @@
     <span>© 2026 example</span>
     <span>example / example / example</span>
   </footer>
+
+  <script>
+    // scroll reveal
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  </script>
 </body>
 </html>
